@@ -70,22 +70,22 @@
 
 ### 第 0 章：开篇与技术全景
 
-- 00. 为什么大模型应用开发不只是“调 API”？
-- 01. 大模型应用架构全景：从 ChatBot 到 Agent
-- 02. 从 Demo 到生产：大模型应用的工程化能力清单
+- [00. 为什么大模型应用开发不只是“调 API”？](book/00-introduction/00-why-llm-apps-are-not-just-api-calls.md)
+- [01. 大模型应用架构全景：从 ChatBot 到 Agent](book/00-introduction/01-llm-application-architecture.md)
+- [02. 从 Demo 到生产：大模型应用的工程化能力清单](book/00-introduction/02-from-demo-to-production.md)
 
 ### 第 1 章：模型调用与基础工程
 
-- 03. 如何选择大模型：闭源 API、开源模型与混合架构
-- 04. 第一次模型调用：Chat、Responses、Streaming 与错误处理
-- 05. Prompt Engineering 工程化：模板、变量、版本和测试
-- 06. 结构化输出：让模型返回可被程序稳定消费的数据
-- 07. 模型网关：多模型路由、限流、重试、审计与成本统计
+- [03. 如何选择大模型：闭源 API、开源模型与混合架构](book/01-model-calling/03-model-selection.md)
+- [04. 第一次模型调用：Chat、Responses、Streaming 与错误处理](book/01-model-calling/04-first-model-call.md)
+- [05. Prompt Engineering 工程化：模板、变量、版本和测试](book/01-model-calling/05-prompt-engineering-as-engineering.md)
+- [06. 结构化输出：让模型返回可被程序稳定消费的数据](book/01-model-calling/06-structured-output.md)
+- [07. 模型网关：多模型路由、限流、重试、审计与成本统计](book/01-model-calling/07-model-gateway.md)
 
 ### 第 2 章：RAG 与知识库应用
 
-- 08. RAG 入门：企业知识库问答的基本架构
-- 09. 文档解析：PDF、Word、网页、表格和图片如何进入知识库
+- [08. RAG 入门：企业知识库问答的基本架构](book/02-rag/08-rag-basics.md)
+- [09. 文档解析：PDF、Word、网页、表格和图片如何进入知识库](book/02-rag/09-document-ingestion.md)
 - 10. Chunking 策略：知识库效果好坏的第一道分水岭
 - 11. Embedding 与向量数据库选型
 - 12. 高级 RAG：Hybrid Search、Rerank 与 Query Rewrite
@@ -161,9 +161,9 @@
 
 - `examples/llm-client`：统一模型调用封装
 - `examples/structured-output`：结构化输出与 Schema 校验
-- `examples/rag-basic`：最小 RAG 知识库问答
+- [`examples/rag-basic`](examples/rag-basic/)：最小 RAG 知识库问答
 - `examples/rag-advanced`：Hybrid Search + Rerank + Query Rewrite
-- `examples/tool-calling`：工具调用与参数校验
+- [`examples/tool-calling`](examples/tool-calling/)：工具调用与参数校验
 - `examples/mcp-server`：最小 MCP Server 示例
 - `examples/agent-workflow`：可控 Agent 工作流
 - `examples/eval-suite`：评测数据集和自动化评测脚本
@@ -199,10 +199,14 @@ llm-app-engineering-guide/
 │   └── eval-suite/
 ├── apps/
 │   └── enterprise-assistant/
+├── articles/
+│   └── wechat/
 ├── assets/
 │   ├── diagrams/
 │   └── images/
 ├── templates/
+│   ├── chapter-template.md
+│   ├── wechat-article-template.md
 │   ├── prompt-review-checklist.md
 │   ├── rag-quality-checklist.md
 │   ├── agent-security-checklist.md
@@ -213,7 +217,21 @@ llm-app-engineering-guide/
 
 ## 本地阅读
 
-你可以直接在 GitHub 上阅读 `book/` 目录中的 Markdown 文件。
+你可以直接在 GitHub 上阅读 [`book/`](book/) 目录中的 Markdown 文件，或从
+[`book/README.md`](book/README.md) 进入章节索引。
+
+## 公众号连载
+
+本项目会同步维护适合微信公众号发布的文章版本。书籍版内容放在 [`book/`](book/)；公众
+号版内容放在 [`articles/wechat/`](articles/wechat/)。
+
+两种版本的定位不同：
+
+- 书籍版：系统、完整，偏工程文档和长期阅读。
+- 公众号版：更短、更聚焦，适合单篇传播和连续订阅。
+
+后续建议按“主线连载 + 工程短文”推进：主线连载跟随书籍目录每周发布 1 篇，工程短文围
+绕示例代码、Checklist 和常见问题补充发布。
 
 后续计划支持：
 
@@ -226,13 +244,21 @@ llm-app-engineering-guide/
 
 ### Milestone 1：内容 MVP
 
-- [ ] 完成前 10 篇核心章节
-- [ ] 发布最小 RAG 示例
-- [ ] 发布 Tool Calling 示例
-- [ ] 发布 Prompt Review Checklist
-- [ ] 建立 Issue 模板和贡献指南
+- [x] 完成前 10 篇核心章节
+- [x] 发布最小 RAG 示例
+- [x] 发布 Tool Calling 示例
+- [x] 发布 Prompt Review Checklist
+- [x] 建立 Issue 模板和贡献指南
 
 ### Milestone 2：工程化增强
+
+- [x] 建立公众号连载目录
+- [x] 建立章节模板和公众号文章模板
+- [x] 发布首篇公众号文章样例
+- [ ] 完成前 10 篇公众号文章改写
+- [ ] 建立公众号文章合集索引
+
+### Milestone 3：工程示例增强
 
 - [ ] 完成 MCP 示例
 - [ ] 完成 Agent Workflow 示例
@@ -240,7 +266,7 @@ llm-app-engineering-guide/
 - [ ] 增加生产化部署章节
 - [ ] 建立在线文档站点
 
-### Milestone 3：社区化运营
+### Milestone 4：社区化运营
 
 - [ ] 增加案例征集入口
 - [ ] 增加企业实践访谈
@@ -324,4 +350,3 @@ llm-app-engineering-guide/
 如果这个项目对你有帮助，欢迎 Star、Watch 或分享给更多正在做大模型应用开发的朋友。
 
 [![Star History Chart](https://api.star-history.com/svg?repos=YOUR_GITHUB_USERNAME/llm-app-engineering-guide&type=Date)](https://star-history.com/#YOUR_GITHUB_USERNAME/llm-app-engineering-guide&Date)
-
