@@ -159,7 +159,8 @@
 
 计划包含以下示例：
 
-- `examples/llm-client`：统一模型调用封装
+- [`examples/llm-client`](examples/llm-client/)：统一模型调用封装
+- [`examples/application-patterns`](examples/application-patterns/)：大模型应用形态判断
 - `examples/structured-output`：结构化输出与 Schema 校验
 - [`examples/rag-basic`](examples/rag-basic/)：最小 RAG 知识库问答
 - `examples/rag-advanced`：Hybrid Search + Rerank + Query Rewrite
@@ -189,6 +190,7 @@ llm-app-engineering-guide/
 │   ├── 07-security-and-governance/
 │   └── 08-deployment-and-production/
 ├── examples/
+│   ├── application-patterns/
 │   ├── llm-client/
 │   ├── structured-output/
 │   ├── rag-basic/
@@ -230,6 +232,9 @@ llm-app-engineering-guide/
 - 书籍版：系统、完整，偏工程文档和长期阅读。
 - 公众号版：更短、更聚焦，适合单篇传播和连续订阅。
 
+公众号连载的选题顺序、文章状态和上下篇衔接记录在
+[`articles/wechat/series-record.md`](articles/wechat/series-record.md)。
+
 后续建议按“主线连载 + 工程短文”推进：主线连载跟随书籍目录每周发布 1 篇，工程短文围
 绕示例代码、Checklist 和常见问题补充发布。
 
@@ -260,6 +265,8 @@ llm-app-engineering-guide/
 
 ### Milestone 3：工程示例增强
 
+- [x] 完成统一 LLM Client 示例
+- [x] 完成应用形态判断示例
 - [ ] 完成 MCP 示例
 - [ ] 完成 Agent Workflow 示例
 - [ ] 完成 Eval Suite 示例

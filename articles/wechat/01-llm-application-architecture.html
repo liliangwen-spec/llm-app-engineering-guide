@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从 ChatBot 到 Agent：大模型应用到底有哪些形态？</title>
+</head>
+<body>
+  <main style="max-width: 720px; margin: 0 auto; padding: 24px 16px 44px; color: #202733; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.82; font-size: 16px; background: #ffffff;">
+    <section style="margin-bottom: 26px; padding: 22px 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: linear-gradient(180deg, #f7fbff 0%, #ffffff 78%);">
+      <p style="margin: 0 0 8px; color: #2563eb; font-size: 14px; font-weight: 700;">《大模型应用工程指南》主线 01</p>
+      <h1 style="margin: 0 0 14px; color: #111827; font-size: 27px; line-height: 1.38; font-weight: 800;">从 ChatBot 到 Agent：大模型应用到底有哪些形态？</h1>
+      <p style="margin: 0; color: #64748b; font-size: 14px;">建议阅读时长：8 分钟</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">上一篇我们讲了一件事：大模型应用开发，真的不只是“调一个 API”。</p>
+
+    <p style="margin: 0 0 18px;">模型很重要，但模型不是完整系统。真正要上线的，是模型外面那套能处理权限、上下文、知识、工具、评测、观测和回滚的工程系统。</p>
+
+    <blockquote style="margin: 24px 0; padding: 14px 18px; border-left: 4px solid #2563eb; background: #eff6ff; color: #1f2937;">
+      <p style="margin: 0;">既然大模型应用不是一次 API 调用，那它到底长什么样？</p>
+    </blockquote>
+
+    <section style="margin: 24px 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 12px; color: #0f172a; font-weight: 800;">先别急着问“是不是 Agent”</p>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 12px; background: #dbeafe;">
+        <p style="margin: 0 0 4px; color: #1e3a8a; font-weight: 800;">业务同学</p>
+        <p style="margin: 0; color: #1e40af;">我们要做一个 AI 助手，是不是直接上 Agent？</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 12px; background: #dcfce7;">
+        <p style="margin: 0 0 4px; color: #14532d; font-weight: 800;">工程师</p>
+        <p style="margin: 0; color: #166534;">先看它要不要知识库、要不要调用工具、要不要嵌入现有流程。</p>
+      </div>
+      <div style="padding: 14px 16px; border-radius: 12px; background: #fef3c7;">
+        <p style="margin: 0 0 4px; color: #78350f; font-weight: 800;">这篇文章的答案</p>
+        <p style="margin: 0; color: #92400e;">先判断应用形态，再决定架构复杂度。</p>
+      </div>
+    </section>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">一张图看懂应用形态</h2>
+
+    <p style="margin: 0 0 18px;">大模型应用可以粗略按两个维度来判断：是否需要外部知识，是否需要执行业务动作。</p>
+
+    <section style="margin: 22px 0; padding: 18px; border-radius: 12px; background: #ffffff; border: 1px solid #e5e7eb;">
+      <svg viewBox="0 0 680 430" width="100%" role="img" aria-label="大模型应用形态地图" style="display: block; max-width: 100%; height: auto;">
+        <rect x="28" y="28" width="624" height="360" rx="18" fill="#f8fafc"></rect>
+        <line x1="340" y1="58" x2="340" y2="360" stroke="#cbd5e1" stroke-width="2"></line>
+        <line x1="78" y1="210" x2="610" y2="210" stroke="#cbd5e1" stroke-width="2"></line>
+        <text x="344" y="410" text-anchor="middle" fill="#64748b" font-size="15">外部知识：少  →  多</text>
+        <text x="38" y="210" transform="rotate(-90 38 210)" text-anchor="middle" fill="#64748b" font-size="15">业务动作：少  →  多</text>
+
+        <rect x="96" y="250" width="160" height="72" rx="14" fill="#dbeafe"></rect>
+        <text x="176" y="282" text-anchor="middle" fill="#1e40af" font-size="18" font-weight="800">ChatBot</text>
+        <text x="176" y="306" text-anchor="middle" fill="#1e40af" font-size="13">生成与问答入口</text>
+
+        <rect x="420" y="250" width="160" height="72" rx="14" fill="#dcfce7"></rect>
+        <text x="500" y="282" text-anchor="middle" fill="#166534" font-size="18" font-weight="800">RAG</text>
+        <text x="500" y="306" text-anchor="middle" fill="#166534" font-size="13">带证据回答</text>
+
+        <rect x="96" y="90" width="180" height="72" rx="14" fill="#fef3c7"></rect>
+        <text x="186" y="122" text-anchor="middle" fill="#92400e" font-size="18" font-weight="800">Tool Calling</text>
+        <text x="186" y="146" text-anchor="middle" fill="#92400e" font-size="13">受控业务动作</text>
+
+        <rect x="404" y="90" width="180" height="72" rx="14" fill="#ede9fe"></rect>
+        <text x="494" y="122" text-anchor="middle" fill="#5b21b6" font-size="18" font-weight="800">Agent Workflow</text>
+        <text x="494" y="146" text-anchor="middle" fill="#5b21b6" font-size="13">多步骤任务编排</text>
+
+        <rect x="278" y="168" width="124" height="72" rx="14" fill="#fce7f3"></rect>
+        <text x="340" y="200" text-anchor="middle" fill="#9d174d" font-size="18" font-weight="800">Copilot</text>
+        <text x="340" y="224" text-anchor="middle" fill="#9d174d" font-size="13">嵌入工作流</text>
+      </svg>
+    </section>
+
+    <p style="margin: 0 0 18px;">这张图不是严格分类，而是帮你判断复杂度：能用 ChatBot 解决的，不必强行上 Agent；涉及业务动作的，一定要把权限和审计放在应用系统里。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">形态一：ChatBot</h2>
+
+    <section style="margin: 18px 0; padding: 16px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe;">
+      <p style="margin: 0 0 8px; color: #1d4ed8; font-weight: 800;">一句话</p>
+      <p style="margin: 0;">用户输入问题，模型生成回答。它是入口，不一定是完整系统。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">ChatBot 适合写作辅助、通用问答、头脑风暴、简单客服咨询和内部培训问答。它接入快、交互自然、试错成本低。</p>
+
+    <p style="margin: 0 0 18px;">但如果没有外部知识和工具，它不知道你的订单系统、企业制度、客户资料、审批状态，也不能自己完成业务动作。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">形态二：RAG 知识库问答</h2>
+
+    <section style="margin: 18px 0; padding: 16px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0;">
+      <p style="margin: 0 0 8px; color: #15803d; font-weight: 800;">一句话</p>
+      <p style="margin: 0;">让模型带着企业资料回答，并能给出可追溯引用。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">RAG 适合企业制度、产品手册、售前资料、内部知识库、法务财务人事等专业资料查询。</p>
+
+    <p style="margin: 0 0 12px;">它的关键不是“接一个向量数据库”，而是完整链路：</p>
+
+    <ul style="margin: 0 0 18px; padding-left: 22px;">
+      <li style="margin: 6px 0;">文档解析是否可靠。</li>
+      <li style="margin: 6px 0;">Chunk 切分是否合理。</li>
+      <li style="margin: 6px 0;">检索结果是否相关。</li>
+      <li style="margin: 6px 0;">引用是否能追溯。</li>
+      <li style="margin: 6px 0;">权限过滤是否在检索阶段生效。</li>
+    </ul>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">形态三：Tool Calling</h2>
+
+    <section style="margin: 18px 0; padding: 16px; border-radius: 12px; background: #fff7ed; border: 1px solid #fed7aa;">
+      <p style="margin: 0 0 8px; color: #c2410c; font-weight: 800;">一句话</p>
+      <p style="margin: 0;">模型提出工具调用意图，应用系统负责校验、权限、执行和审计。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">Tool Calling 适合查询订单、创建工单、发送通知、生成报表、触发审批、查询库存或客户状态。</p>
+
+    <p style="margin: 0 0 18px;">这里有一个重要边界：模型可以生成工具名和参数，但能不能执行、需不需要审批、用户有没有权限、金额是否超过限制，都不能交给模型自己决定。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">形态四：Copilot</h2>
+
+    <section style="margin: 18px 0; padding: 16px; border-radius: 12px; background: #fdf2f8; border: 1px solid #fbcfe8;">
+      <p style="margin: 0 0 8px; color: #be185d; font-weight: 800;">一句话</p>
+      <p style="margin: 0;">Copilot 不是独立聊天窗口，而是嵌入已有产品和工作流里的 AI 操作层。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">它通常围绕当前页面工作：当前打开哪个客户、选中了哪几条记录、账号有什么权限、流程走到哪一步、下一步最可能做什么。</p>
+
+    <p style="margin: 0 0 18px;">Copilot 的难点不是聊天能力，而是产品融合：理解页面上下文、继承权限体系、减少操作成本，而不是打断用户。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">形态五：Agent Workflow</h2>
+
+    <section style="margin: 18px 0; padding: 16px; border-radius: 12px; background: #f5f3ff; border: 1px solid #ddd6fe;">
+      <p style="margin: 0 0 8px; color: #6d28d9; font-weight: 800;">一句话</p>
+      <p style="margin: 0;">把复杂任务拆成可控步骤，而不是让模型无限自由循环。</p>
+    </section>
+
+    <p style="margin: 0 0 12px;">更稳妥的 Agent Workflow 通常长这样：</p>
+
+    <p style="margin: 0 0 18px; padding: 12px 14px; background: #111827; color: #f9fafb; border-radius: 8px; font-size: 14px; line-height: 1.8;">任务输入 -> 规划 -> 检索 -> 工具调用 -> 校验 -> 人工确认 -> 最终输出</p>
+
+    <p style="margin: 0 0 18px;">它适合客户流失分析、解决方案草稿、会议纪要待办、批量工单分类、报告生成等多步骤任务。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">不同形态的系统责任</h2>
+
+    <section style="margin: 20px 0;">
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #eff6ff; border-left: 5px solid #2563eb;">
+        <strong style="color: #1d4ed8;">ChatBot</strong>
+        <p style="margin: 6px 0 0;">主要负责自然语言交互和生成；系统要管 Prompt、上下文和基础日志。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #f0fdf4; border-left: 5px solid #16a34a;">
+        <strong style="color: #15803d;">RAG</strong>
+        <p style="margin: 6px 0 0;">主要负责基于知识回答；系统要管文档解析、检索、引用和权限。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #fff7ed; border-left: 5px solid #ea580c;">
+        <strong style="color: #c2410c;">Tool Calling</strong>
+        <p style="margin: 6px 0 0;">主要负责调用业务能力；系统要管参数校验、权限、审计和幂等。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #fdf2f8; border-left: 5px solid #db2777;">
+        <strong style="color: #be185d;">Copilot</strong>
+        <p style="margin: 6px 0 0;">主要负责嵌入业务流程；系统要管页面上下文、产品交互和权限继承。</p>
+      </div>
+      <div style="padding: 14px 16px; border-radius: 10px; background: #f5f3ff; border-left: 5px solid #7c3aed;">
+        <strong style="color: #6d28d9;">Agent Workflow</strong>
+        <p style="margin: 6px 0 0;">主要负责多步骤任务执行；系统要管状态、规划、恢复、人工确认和评测。</p>
+      </div>
+    </section>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">一个简单判断法</h2>
+
+    <section style="margin: 20px 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 12px;"><strong>只是想要一段生成内容？</strong><br>先考虑 ChatBot。</p>
+      <p style="margin: 0 0 12px;"><strong>答案必须基于企业资料？</strong><br>考虑 RAG。</p>
+      <p style="margin: 0 0 12px;"><strong>需要查询或修改业务数据？</strong><br>考虑 Tool Calling。</p>
+      <p style="margin: 0 0 12px;"><strong>AI 要贴着已有页面帮用户工作？</strong><br>考虑 Copilot。</p>
+      <p style="margin: 0;"><strong>任务需要多步骤执行、校验和恢复？</strong><br>再考虑 Agent Workflow。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">这些形态不是互斥的。一个企业智能助手可能用 Copilot 做入口，用 RAG 提供知识，用 Tool Calling 连接业务系统，再用 Agent Workflow 负责任务编排。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">今天就能做的三件事</h2>
+
+    <section style="margin: 20px 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 12px;"><strong>第一件：</strong>把当前 AI 场景归类：ChatBot、RAG、Tool Calling、Copilot，还是 Agent Workflow？</p>
+      <p style="margin: 0 0 12px;"><strong>第二件：</strong>画出一次请求的数据流：用户输入、模型、知识库、工具、权限和日志分别在哪里？</p>
+      <p style="margin: 0;"><strong>第三件：</strong>标出高风险边界：哪些地方必须校验、审计、人工确认或拒绝执行？</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">如果你发现自己的系统图只有“用户 -> 模型 -> 回答”，那它还只是一个 Demo。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">开源项目地址</h2>
+
+      <p style="margin: 0 0 18px;">本连载会同步沉淀为开源书和配套示例代码：</p>
+
+    <p style="margin: 0 0 18px;">本篇配套示例：<code style="padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #0f172a;">examples/application-patterns</code></p>
+
+    <p style="margin: 0 0 18px; padding: 14px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; word-break: break-all;">
+      <a href="https://github.com/liliangwen-spec/llm-app-engineering-guide" style="color: #1d4ed8; text-decoration: none;">https://github.com/liliangwen-spec/llm-app-engineering-guide</a>
+    </p>
+
+    <section style="margin: 26px 0 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 10px; color: #0f172a; font-weight: 800;">下一篇预告</p>
+      <p style="margin: 0;">从 Demo 到生产，一个大模型应用到底要补齐哪些工程能力？下一篇我们把模型调用、Prompt、结构化输出、RAG、工具、安全、评测和观测放进一张上线能力清单里。</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -3,6 +3,17 @@
 本目录用于沉淀《大模型应用工程指南》的公众号文章版本。目标是把书籍章节拆成适合连续
 阅读和传播的文章，同时把读者引导回 GitHub 仓库查看完整内容、示例代码和 Checklist。
 
+## 连载记录
+
+- [连载台账与连续性记录](series-record.md)
+
+## 文章列表
+
+| 编号 | 标题 | Markdown | HTML |
+| --- | --- | --- | --- |
+| 00 | 大模型应用开发，真的不只是“调一个 API” | [Markdown](00-why-llm-apps-are-not-just-api-calls.md) | [HTML](00-why-llm-apps-are-not-just-api-calls.html) |
+| 01 | 从 ChatBot 到 Agent：大模型应用到底有哪些形态？ | [Markdown](01-llm-application-architecture.md) | [HTML](01-llm-application-architecture.html) |
+
 ## 发布节奏
 
 建议按两条线推进：
@@ -16,13 +27,17 @@
 
 ```text
 articles/wechat/<number>-<short-topic>.md
+articles/wechat/<number>-<short-topic>.html
 ```
 
 示例：
 
 ```text
 articles/wechat/00-why-llm-apps-are-not-just-api-calls.md
+articles/wechat/00-why-llm-apps-are-not-just-api-calls.html
 ```
+
+其中 Markdown 文件用于版本管理和内容审阅，HTML 文件用于复制到微信公众号编辑器。
 
 ## 单篇结构
 
@@ -43,4 +58,3 @@ articles/wechat/00-why-llm-apps-are-not-just-api-calls.md
 - [ ] 技术结论和对应书籍章节一致。
 - [ ] 已添加 GitHub 章节、示例或模板链接。
 - [ ] 没有内部数据、客户信息、密钥或未授权截图。
-

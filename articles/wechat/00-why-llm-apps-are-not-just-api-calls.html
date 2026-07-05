@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>大模型应用开发，真的不只是“调一个 API”</title>
+</head>
+<body>
+  <main style="max-width: 720px; margin: 0 auto; padding: 24px 16px 44px; color: #202733; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.82; font-size: 16px; background: #ffffff;">
+    <section style="margin-bottom: 26px; padding: 22px 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: linear-gradient(180deg, #f7fbff 0%, #ffffff 78%);">
+      <p style="margin: 0 0 8px; color: #2563eb; font-size: 14px; font-weight: 700;">《大模型应用工程指南》主线 00</p>
+      <h1 style="margin: 0 0 14px; color: #111827; font-size: 28px; line-height: 1.36; font-weight: 800;">大模型应用开发，真的不只是“调一个 API”</h1>
+      <p style="margin: 0; color: #64748b; font-size: 14px;">建议阅读时长：7 分钟</p>
+    </section>
+
+    <figure style="margin: 0 0 26px;">
+      <img src="../../assets/images/wechat/00-why-llm-apps-cover-wechat.png" alt="大模型应用开发公众号封面图" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #e5e7eb;">
+      <figcaption style="margin-top: 8px; color: #64748b; font-size: 13px; text-align: center;">API 调用只是入口，真正可上线的是背后的工程系统。</figcaption>
+    </figure>
+
+    <p style="margin: 0 0 18px;">这是《大模型应用工程指南》公众号连载的第一篇。</p>
+
+    <p style="margin: 0 0 18px;">很多团队第一次做大模型应用时，都会从一个很顺手的 Demo 开始：拿到 API Key，写几行代码，把用户问题发给模型，再把模型回答展示出来。</p>
+
+    <p style="margin: 0 0 18px;">这一步当然重要。它证明模型能力可以接入产品，也让团队快速看到可能性。但如果项目要面向真实用户、真实数据和真实业务流程，“能回答”只是起点，不是终点。</p>
+
+    <section style="margin: 24px 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 12px; color: #0f172a; font-weight: 800;">先看一个小剧场</p>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 12px; background: #dbeafe;">
+        <p style="margin: 0 0 4px; color: #1e3a8a; font-weight: 800;">产品经理</p>
+        <p style="margin: 0; color: #1e40af;">API 接上了，明天是不是可以上线？</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 12px; background: #dcfce7;">
+        <p style="margin: 0 0 4px; color: #14532d; font-weight: 800;">工程师</p>
+        <p style="margin: 0; color: #166534;">先等等。现在它能回答，但回答错了怎么办？日志、权限、回滚在哪里？</p>
+      </div>
+      <div style="padding: 14px 16px; border-radius: 12px; background: #fef3c7;">
+        <p style="margin: 0 0 4px; color: #78350f; font-weight: 800;">模型</p>
+        <p style="margin: 0; color: #92400e;">我可以生成答案，但权限、审计、评测和恢复，真的要靠系统。</p>
+      </div>
+      <p style="margin: 12px 0 0; color: #64748b; font-size: 14px;">Demo 很快，生产很慢；慢的是模型外面的工程系统。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">真正的挑战往往在 Demo 之后才出现：回答不稳定、引用不可信、成本不可控、权限边界不清、工具调用风险高、线上问题难以复盘。</p>
+
+    <blockquote style="margin: 24px 0; padding: 14px 18px; border-left: 4px solid #2563eb; background: #eff6ff; color: #1f2937;">
+      <p style="margin: 0;">这个连载想讨论的不是“怎么把模型接进来”，而是怎么把大模型能力做成可上线、可评测、可观测、可治理的真实应用。</p>
+    </blockquote>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">Demo 最容易掩盖什么</h2>
+
+    <p style="margin: 0 0 18px;">Demo 往往只验证一个问题：模型在理想输入下能不能完成任务。</p>
+
+    <section style="margin: 20px 0; display: block;">
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa;">
+        <strong style="color: #9a3412;">输入不理想</strong>
+        <p style="margin: 6px 0 0; color: #7c2d12;">用户输入可能含糊、恶意、超长，甚至带着 Prompt Injection。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0;">
+        <strong style="color: #166534;">输出不稳定</strong>
+        <p style="margin: 6px 0 0; color: #14532d;">同一个问题在不同时间可能得到不同回答，结构化结果也可能解析失败。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border-radius: 10px; background: #f8fafc; border: 1px solid #cbd5e1;">
+        <strong style="color: #334155;">链路不可见</strong>
+        <p style="margin: 6px 0 0; color: #334155;">外部知识库可能检索错，工具可能执行失败，但线上问题很难复盘。</p>
+      </div>
+      <div style="padding: 14px 16px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca;">
+        <strong style="color: #991b1b;">风险会放大</strong>
+        <p style="margin: 6px 0 0; color: #7f1d1d;">成本、延迟、失败率、权限风险，会随着真实流量一起放大。</p>
+      </div>
+    </section>
+
+    <p style="margin: 0 0 18px;">这些问题很少能靠“把 Prompt 写得更长一点”解决。真正需要的是工程系统。</p>
+
+    <p style="margin: 0 0 18px;">举个很常见的例子：企业知识库问答 Demo 里，你上传几份文档，问一个问题，模型回答得不错，看起来就像已经完成了 80%。</p>
+
+    <p style="margin: 0 0 12px;">但一旦进入真实场景，问题会马上变细：</p>
+
+    <ul style="margin: 0 0 18px; padding-left: 22px;">
+      <li style="margin: 6px 0;">用户能不能只看到自己有权限看的文档？</li>
+      <li style="margin: 6px 0;">模型回答里的引用，能不能追溯到原文段落？</li>
+      <li style="margin: 6px 0;">如果检索结果不相关，模型应该拒答还是猜测？</li>
+      <li style="margin: 6px 0;">文档更新后，旧答案和旧索引怎么失效？</li>
+      <li style="margin: 6px 0;">这次回答消耗了多少 Token，延迟是多少，失败后能不能重试？</li>
+    </ul>
+
+    <section style="margin: 24px 0; padding: 18px; border-radius: 12px; border: 1px solid #dbeafe; background: #f8fbff;">
+      <p style="margin: 0 0 12px; color: #1d4ed8; font-weight: 800;">从 Demo 到生产，不是多写一个 Prompt</p>
+      <svg viewBox="0 0 680 180" width="100%" role="img" aria-label="Demo 到生产的路径图" style="display: block; max-width: 100%; height: auto;">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L9,3 z" fill="#64748b"></path>
+          </marker>
+        </defs>
+        <rect x="20" y="54" width="120" height="64" rx="14" fill="#dbeafe"></rect>
+        <text x="80" y="82" text-anchor="middle" fill="#1e40af" font-size="18" font-weight="700">Demo</text>
+        <text x="80" y="106" text-anchor="middle" fill="#1e40af" font-size="14">能回答</text>
+        <line x1="150" y1="86" x2="250" y2="86" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"></line>
+        <rect x="260" y="28" width="160" height="116" rx="16" fill="#f8fafc" stroke="#cbd5e1"></rect>
+        <text x="340" y="58" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="700">工程化能力</text>
+        <text x="340" y="84" text-anchor="middle" fill="#475569" font-size="14">校验 / 日志 / 权限</text>
+        <text x="340" y="108" text-anchor="middle" fill="#475569" font-size="14">评测 / 观测 / 回滚</text>
+        <line x1="430" y1="86" x2="530" y2="86" stroke="#64748b" stroke-width="3" marker-end="url(#arrow)"></line>
+        <rect x="540" y="54" width="120" height="64" rx="14" fill="#dcfce7"></rect>
+        <text x="600" y="82" text-anchor="middle" fill="#166534" font-size="18" font-weight="700">生产</text>
+        <text x="600" y="106" text-anchor="middle" fill="#166534" font-size="14">能负责</text>
+      </svg>
+    </section>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">模型不是系统，模型只是一个组件</h2>
+
+    <p style="margin: 0 0 12px;">大模型应用至少包含几层能力：</p>
+
+    <section style="margin: 18px 0; padding: 18px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;">
+      <p style="margin: 0 0 12px; color: #0f172a; font-weight: 800;">生产级大模型应用架构图</p>
+      <div style="padding: 14px 16px; border-radius: 12px; background: #dbeafe; text-align: center;">
+        <strong style="color: #1e40af;">用户 / 业务系统</strong>
+        <p style="margin: 4px 0 0; color: #1e40af; font-size: 14px;">问题、任务、上下文</p>
+      </div>
+      <p style="margin: 8px 0; text-align: center; color: #64748b;">↓</p>
+      <div style="padding: 16px; border-radius: 12px; border: 2px solid #2563eb; background: #ffffff; text-align: center;">
+        <strong style="color: #1d4ed8;">应用编排层</strong>
+        <p style="margin: 4px 0 0; color: #475569; font-size: 14px;">上下文、状态、工具调用、人工确认</p>
+      </div>
+      <p style="margin: 8px 0; text-align: center; color: #64748b;">↓ 连接四类基础能力 ↓</p>
+      <div style="margin: 0 0 10px; padding: 13px 15px; border-radius: 10px; background: #fef3c7;">
+        <strong style="color: #92400e;">模型网关</strong>
+        <p style="margin: 4px 0 0; color: #92400e; font-size: 14px;">模型路由、限流、重试、Token 与成本统计。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 13px 15px; border-radius: 10px; background: #dcfce7;">
+        <strong style="color: #166534;">RAG 知识库</strong>
+        <p style="margin: 4px 0 0; color: #166534; font-size: 14px;">文档解析、检索、引用、权限过滤。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 13px 15px; border-radius: 10px; background: #fce7f3;">
+        <strong style="color: #9d174d;">业务工具 / API</strong>
+        <p style="margin: 4px 0 0; color: #9d174d; font-size: 14px;">查订单、建工单、审批、通知等真实动作。</p>
+      </div>
+      <div style="padding: 13px 15px; border-radius: 10px; background: #ede9fe;">
+        <strong style="color: #5b21b6;">安全、评测与可观测性</strong>
+        <p style="margin: 4px 0 0; color: #5b21b6; font-size: 14px;">权限、Trace、指标、告警、灰度和回滚。</p>
+      </div>
+      <p style="margin: 12px 0 0; color: #075985; font-size: 14px; background: #e0f2fe; padding: 10px 12px; border-radius: 10px;">模型是能力提供者；系统负责边界、校验、权限、观测和恢复。</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">如果这些能力缺失，模型再强，应用也很难稳定上线。</p>
+
+    <p style="margin: 0 0 18px;">这也是很多 AI 应用从 Demo 到生产会卡住的原因：团队以为自己在做“模型能力接入”，实际上要补的是一整套应用工程能力。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">四个问题判断项目是不是还停在 Demo</h2>
+
+    <section style="margin: 20px 0;">
+      <div style="margin: 0 0 10px; padding: 15px 16px; border-radius: 12px; background: #f8fafc; border-left: 5px solid #2563eb;">
+        <strong style="color: #1d4ed8;">模型不知道时怎么办？</strong>
+        <p style="margin: 6px 0 0;">需要拒答策略、检索质量评估和人工兜底。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 15px 16px; border-radius: 12px; background: #f8fafc; border-left: 5px solid #16a34a;">
+        <strong style="color: #15803d;">模型说错时怎么办？</strong>
+        <p style="margin: 6px 0 0;">需要评测集、反馈闭环、回归测试和版本管理。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 15px 16px; border-radius: 12px; background: #f8fafc; border-left: 5px solid #db2777;">
+        <strong style="color: #be185d;">危险动作谁确认？</strong>
+        <p style="margin: 6px 0 0;">需要工具权限、审计日志、幂等设计和人工确认。</p>
+      </div>
+      <div style="padding: 15px 16px; border-radius: 12px; background: #f8fafc; border-left: 5px solid #7c3aed;">
+        <strong style="color: #6d28d9;">效果变差怎么发现？</strong>
+        <p style="margin: 6px 0 0;">需要 Trace、监控指标、灰度发布和回滚机制。</p>
+      </div>
+    </section>
+
+    <p style="margin: 0 0 18px;">如果团队回答不上来，系统大概率还处在原型阶段。当这些能力开始出现，应用才真正从“能跑”走向“能上线”。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">一个更稳的建设顺序</h2>
+
+    <p style="margin: 0 0 18px;">不要一开始就追求“全自动 Agent”。更稳妥的路线是：</p>
+
+    <section style="margin: 22px 0; padding: 18px; border-radius: 12px; background: #111827; color: #f9fafb;">
+      <p style="margin: 0 0 12px; font-weight: 800;">推荐建设顺序</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.9;">模型调用封装 -> Prompt 工程化 -> 结构化输出 -> RAG -> Tool Calling -> Agent Workflow -> Eval -> Observability -> Security</p>
+    </section>
+
+    <p style="margin: 0 0 18px;">这条路线的重点是：先把边界、校验、日志和评测建起来，再逐步增加自动化程度。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">能力地图：先补哪一块？</h2>
+
+    <section style="margin: 20px 0;">
+      <div style="margin: 0 0 10px; padding: 14px 16px; border: 1px solid #bfdbfe; border-radius: 10px; background: #eff6ff;">
+        <strong style="color: #1d4ed8;">P0：统一模型调用</strong>
+        <p style="margin: 6px 0 0;">不然后续超时、重试、成本和日志都会散落在业务代码里。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border: 1px solid #bbf7d0; border-radius: 10px; background: #f0fdf4;">
+        <strong style="color: #15803d;">P0：Prompt 版本 + 结构化校验</strong>
+        <p style="margin: 6px 0 0;">没有版本就无法解释效果波动；没有校验就不能直接进入业务系统。</p>
+      </div>
+      <div style="margin: 0 0 10px; padding: 14px 16px; border: 1px solid #fed7aa; border-radius: 10px; background: #fff7ed;">
+        <strong style="color: #c2410c;">P1：RAG 引用 + 工具审计</strong>
+        <p style="margin: 6px 0 0;">用户需要知道答案依据；模型一旦能做事，就必须能追踪和确认。</p>
+      </div>
+      <div style="padding: 14px 16px; border: 1px solid #ddd6fe; border-radius: 10px; background: #f5f3ff;">
+        <strong style="color: #6d28d9;">P1：Eval 与 Trace</strong>
+        <p style="margin: 6px 0 0;">没有评测和观测，就只能靠感觉调系统。</p>
+      </div>
+    </section>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">今天就能做的三件事</h2>
+
+    <section style="margin: 20px 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 12px;"><strong>第一件：</strong>把模型调用封装成统一客户端，不要散落在业务代码里。</p>
+      <p style="margin: 0 0 12px;"><strong>第二件：</strong>给关键 Prompt 加版本号，并在日志中记录版本。</p>
+      <p style="margin: 0;"><strong>第三件：</strong>为最核心场景准备 20 条真实测试样例，先做最小回归评测。</p>
+    </section>
+
+    <p style="margin: 0 0 12px;">如果你正在做一个 AI 应用，也可以先不用急着扩大功能范围。先问自己：</p>
+
+    <ul style="margin: 0 0 18px; padding-left: 22px;">
+      <li style="margin: 6px 0;">我能不能复现一次坏回答？</li>
+      <li style="margin: 6px 0;">我能不能知道这次坏回答用了哪个 Prompt、哪个模型、哪些知识片段？</li>
+      <li style="margin: 6px 0;">我能不能在下次发布前确认它没有再次变坏？</li>
+    </ul>
+
+    <p style="margin: 0 0 18px;">能回答这些问题，工程化就开始了。</p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">配套示例</h2>
+
+    <p style="margin: 0 0 18px;">这篇文章对应一个最小可运行示例：<code style="padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #0f172a;">examples/llm-client</code></p>
+
+    <h2 style="margin: 34px 0 14px; color: #111827; font-size: 21px; line-height: 1.4;">开源项目地址</h2>
+
+    <p style="margin: 0 0 18px;">本连载会同步沉淀为开源书和配套示例代码：</p>
+
+    <p style="margin: 0 0 18px; padding: 14px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; word-break: break-all;">
+      <a href="https://github.com/liliangwen-spec/llm-app-engineering-guide" style="color: #1d4ed8; text-decoration: none;">https://github.com/liliangwen-spec/llm-app-engineering-guide</a>
+    </p>
+
+    <p style="margin: 0 0 12px;">当前仓库会持续补充：</p>
+
+    <ul style="margin: 0 0 18px; padding-left: 22px;">
+      <li style="margin: 6px 0;">开源电子书章节。</li>
+      <li style="margin: 6px 0;">RAG、Tool Calling、Agent Workflow 等示例代码。</li>
+      <li style="margin: 6px 0;">Prompt Review、RAG 质量、Agent 安全等 Checklist。</li>
+      <li style="margin: 6px 0;">微信公众号文章归档。</li>
+    </ul>
+
+    <p style="margin: 0 0 18px;">如果你也在做大模型应用，欢迎 Star、提 Issue，或者一起补充真实工程案例。</p>
+
+    <section style="margin: 26px 0 0; padding: 18px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+      <p style="margin: 0 0 10px; color: #0f172a; font-weight: 800;">下一篇预告</p>
+      <p style="margin: 0;">既然大模型应用不只是调 API，那它到底有哪些形态？下一篇我们会从 ChatBot、RAG、Tool Calling、Copilot 到 Agent Workflow，画清楚它们之间的边界和演进关系。</p>
+    </section>
+
+    <p style="margin: 24px 0 0;">大模型应用开发的难点，不在于第一次调用模型，而在于把模型能力放进一个可上线、可评测、可观测、可治理的系统里。</p>
+  </main>
+</body>
+</html>
